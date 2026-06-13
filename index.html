@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Le meilleur quiz pour y voir plus glaire !</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            --primary: #4a0e4e;
+            --accent: #8a2be2;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #2c3e50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: manipulation;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .quiz-container {
+            background: var(--card-bg);
+            width: 100vw;
+            height: 100vh;
+            padding: 2vh 4vw;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .main-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--primary);
+            flex-grow: 1;
+        }
+
+        .help-btn {
+            background: #e1d5e7;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            font-size: 18px;
+            cursor: pointer;
+            color: var(--primary);
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+            background: #e1d5e7;
+            border-radius: 20px;
+            padding: 5px;
+            width: max-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .mode-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .mode-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Header & Lives */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .lives {
+            color: var(--error);
+            font-size: 22px;
+            letter-spacing: 2px;
+            transition: opacity 0.3s;
+        }
+
+        /* Timer Bar */
+        .timer-container {
+            background: #ddd;
+            border-radius: 10px;
+            height: 8px;
+            width: 100%;
+            margin-bottom: 15px;
+            overflow: hidden;
+            transition: opacity 0.3s;
+        }
+
+        .timer-bar {
+            background: var(--success);
+            height: 100%;
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        /* Card */
+        .card {
+            background: #fff;
+            border: 3px solid #e1d5e7;
+            border-radius: 20px;
+            padding: 20px 15px;
+            margin-bottom: auto;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            flex-grow: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 35vh;
+        }
+
+        .card-segment { margin-bottom: 20px; }
+        .card-segment:last-child { margin-bottom: 0; }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .badge-sensation { background: #e8daef; color: #6c3483; }
+        .badge-apparence { background: #d4efdf; color: #196f3d; }
+
+        .card p {
+            font-size: 26px;
+            line-height: 1.4;
+            color: #2c3e50;
+            font-weight: normal; /* Plus de gras */
+        }
+
+        /* Options (5 sur la même ligne, plus hautes) */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+            margin-top: 15px;
+        }
+
+        .option-btn {
+            padding: 0;
+            height: 70px; /* Cases plus hautes */
+            font-size: clamp(18px, 5vw, 24px);
+            font-weight: 900;
+            border: 3px solid #bdc3c7;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            color: var(--text-main);
+            box-shadow: 0 4px 0 #bdc3c7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #bdc3c7;
+        }
+
+        .option-btn.correct {
+            background: var(--success) !important;
+            border-color: #27ae60 !important;
+            color: white !important;
+            box-shadow: 0 4px 0 #27ae60;
+        }
+
+        .option-btn.wrong {
+            background: var(--error) !important;
+            border-color: #c0392b !important;
+            color: white !important;
+            box-shadow: 0 4px 0 #c0392b;
+        }
+
+        /* Next Button (Toujours affiché) */
+        .next-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            background: var(--text-main);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #1a252f;
+            margin-bottom: 2vh;
+        }
+        .next-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #1a252f;
+        }
+
+        /* Modal (Pop-up tableau) */
+        .modal-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: var(--error);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px; height: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        .ref-table th, .ref-table td {
+            border: 1px solid #bdc3c7;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .ref-table th { background: #e1d5e7; color: var(--primary); }
+        .ref-table td:nth-child(2) { text-align: center; font-style: italic; color: #7f8c8d; }
+        .ref-table td:last-child { font-weight: bold; text-align: center; font-size: 18px; }
+
+        /* End Screen */
+        .end-screen {
+            display: none;
+            text-align: center;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .end-screen h2 { font-size: 36px; margin-bottom: 20px; }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+            font-weight: 900;
+            margin: 30px auto;
+            color: var(--primary);
+        }
+
+        .restart-btn {
+            width: 100%;
+            max-width: 300px;
+            padding: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            background: var(--primary);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #2c0830;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="main-container">
+    
+    <div id="quiz-screen" style="display: flex; flex-direction: column; height: 100%;">
+        
+        <div class="top-bar">
+            <div style="width: 35px;"></div> <div class="main-title">Le meilleur quiz pour y voir plus glaire !</div>
+            <button class="help-btn" onclick="document.getElementById('table-modal').style.display='flex'">?</button>
+        </div>
+
+        <div class="mode-toggle">
+            <button class="mode-btn active" id="btn-chill" onclick="setMode('chill')">🌿 Chill</button>
+            <button class="mode-btn" id="btn-survie" onclick="setMode('survival')">🔥 Survie</button>
+        </div>
+
+        <div class="header">
+            <span>Score: <span id="score-display">0</span></span>
+            <span class="lives" id="lives-display" style="opacity: 0;">❤️❤️❤️</span>
+        </div>
+        
+        <div class="timer-container" id="timer-container" style="opacity: 0;">
+            <div class="timer-bar" id="timer-bar"></div>
+        </div>
+        
+        <div class="card">
+            <div class="card-segment">
+                <span class="badge badge-sensation">Ressenti / Sensation</span>
+                <p id="sensation-text">-</p>
+            </div>
+            <div class="card-segment">
+                <span class="badge badge-apparence">Apparence</span>
+                <p id="apparence-text">-</p>
+            </div>
+        </div>
+
+        <div class="options-grid" id="options-container">
+            <button class="option-btn" onclick="submitAnswer('s')">s</button>
+            <button class="option-btn" onclick="submitAnswer('Ø')">Ø</button>
+            <button class="option-btn" onclick="submitAnswer('h')">h</button>
+            <button class="option-btn" onclick="submitAnswer('G')">G</button>
+            <button class="option-btn" onclick="submitAnswer('G+')">G+</button>
+        </div>
+
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Suivant ➔</button>
+    </div>
+
+    <div id="end-screen" class="end-screen">
+        <h2>GAME OVER</h2>
+        <p style="font-size: 20px; color: #555;">Ton score final</p>
+        <div class="score-circle" id="final-score-box">0</div>
+        <button class="restart-btn" onclick="startQuiz()">Rejouer</button>
+    </div>
+
+</div>
+
+<div id="table-modal" class="modal-overlay" onclick="this.style.display='none'">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="close-btn" onclick="document.getElementById('table-modal').style.display='none'">×</button>
+        <h3 style="color: var(--primary); text-align: center;">Tableau de référence</h3>
+        <div style="overflow-x: auto;">
+            <table class="ref-table">
+                <tr>
+                    <th>Ressenti/sensation</th>
+                    <th>Liaison</th>
+                    <th>Apparence</th>
+                    <th>Abrev.</th>
+                </tr>
+                <tr>
+                    <td>sec, sensation sèche, rêche, désagréable ou démangeaisons</td>
+                    <td>et</td>
+                    <td>rien vu, pas de glaire à la vulve</td>
+                    <td>s</td>
+                </tr>
+                <tr>
+                    <td>rien senti, pas d'humidité, pas de sensation à la vulve</td>
+                    <td>et</td>
+                    <td>rien vu, pas de glaire à la vulve</td>
+                    <td>Ø</td>
+                </tr>
+                <tr>
+                    <td>humide</td>
+                    <td>mais</td>
+                    <td>rien vu, pas de glaire à la vulve</td>
+                    <td>h</td>
+                </tr>
+                <tr>
+                    <td>humide ou rien senti</td>
+                    <td>et</td>
+                    <td>épais, blanchâtre, trouble, crémeux, grumeleux, jaunâtre, collant, un peu solide-élastique, non-élastique</td>
+                    <td>G</td>
+                </tr>
+                <tr>
+                    <td>humide ou rien senti</td>
+                    <td>et</td>
+                    <td>translucide, clair comme du cristal, transparent, comme du blanc d'œuf cru, élastique, filant, fluide, liquide comme de l'eau, rougeâtre, rouge-brun, jaune-rouge</td>
+                    <td>G+</td>
+                </tr>
+                <tr>
+                    <td>mouillé, lubrifié, lisse, glissant, comme huilé</td>
+                    <td>et/ou</td>
+                    <td>translucide, clair comme du cristal, transparent, comme du blanc d'œuf cru, élastique, filant, fluide, liquide comme de l'eau, rougeâtre, rouge-brun, jaune-rouge</td>
+                    <td>G+</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pool = [
+        {
+            sensations: ["sec", "sensation sèche", "rêche", "désagréable", "démangeaisons"],
+            apparences: ["rien vu", "pas de glaire à la vulve"],
+            reponse: "s"
+        },
+        {
+            sensations: ["rien senti", "pas d'humidité", "pas de sensation à la vulve"],
+            apparences: ["rien vu", "pas de glaire à la vulve"],
+            reponse: "Ø"
+        },
+        {
+            sensations: ["humide"],
+            apparences: ["rien vu", "pas de glaire à la vulve"],
+            reponse: "h"
+        },
+        {
+            sensations: ["humide", "rien senti"],
+            apparences: ["épais", "blanchâtre", "trouble", "crémeux", "grumeleux", "jaunâtre", "collant", "un peu solide-élastique", "non-élastique"],
+            reponse: "G"
+        },
+        {
+            sensations: ["humide", "rien senti"],
+            apparences: ["translucide", "clair comme du cristal", "transparent", "comme du blanc d'œuf cru", "translucide avec traînées blanchâtres", "élastique", "filant", "fluide", "liquide comme de l'eau", "rougeâtre", "rouge-brun", "jaune-rouge"],
+            reponse: "G+"
+        },
+        {
+            sensations: ["mouillé", "lubrifié", "lisse", "glissant", "comme huilé"],
+            apparences: ["translucide", "clair comme du cristal", "transparent", "comme du blanc d'œuf cru", "translucide avec traînées blanchâtres", "élastique", "filant", "fluide", "liquide comme de l'eau", "rougeâtre", "rouge-brun", "jaune-rouge"],
+            reponse: "G+"
+        }
+    ];
+
+    let mode = 'chill';
+    let score = 0;
+    let lives = 3;
+    let currentQuestion = {};
+    let answerSelected = false;
+    
+    const TIME_LIMIT = 10000;
+    let timeLeft = TIME_LIMIT;
+    let timerInterval;
+
+    function setMode(newMode) {
+        mode = newMode;
+        document.getElementById('btn-chill').classList.toggle('active', mode === 'chill');
+        document.getElementById('btn-survie').classList.toggle('active', mode === 'survival');
+        
+        document.getElementById('lives-display').style.opacity = mode === 'survival' ? '1' : '0';
+        document.getElementById('timer-container').style.opacity = mode === 'survival' ? '1' : '0';
+        
+        startQuiz();
+    }
+
+    function startQuiz() {
+        score = 0;
+        lives = 3;
+        document.getElementById('quiz-screen').style.display = 'flex';
+        document.getElementById('end-screen').style.display = 'none';
+        updateUI();
+        generateQuestion();
+    }
+
+    function generateQuestion() {
+        clearInterval(timerInterval);
+        answerSelected = false;
+        
+        const randomIdx = Math.floor(Math.random() * pool.length);
+        currentQuestion = pool[randomIdx];
+
+        const randomSensation = currentQuestion.sensations[Math.floor(Math.random() * currentQuestion.sensations.length)];
+        const randomApparence = currentQuestion.apparences[Math.floor(Math.random() * currentQuestion.apparences.length)];
+
+        document.getElementById('sensation-text').innerText = randomSensation;
+        document.getElementById('apparence-text').innerText = randomApparence;
+        
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(btn => {
+            btn.className = "option-btn";
+            btn.disabled = false;
+        });
+
+        if (mode === 'survival') {
+            startTimer();
+        }
+    }
+
+    function startTimer() {
+        timeLeft = TIME_LIMIT;
+        let bar = document.getElementById('timer-bar');
+        bar.style.width = '100%';
+        bar.style.background = 'var(--success)';
+        
+        let lastTime = Date.now();
+        timerInterval = setInterval(() => {
+            let now = Date.now();
+            timeLeft -= (now - lastTime);
+            lastTime = now;
+
+            let percent = (timeLeft / TIME_LIMIT) * 100;
+            bar.style.width = `${Math.max(0, percent)}%`;
+
+            if (percent < 30) bar.style.background = 'var(--error)';
+            else if (percent < 60) bar.style.background = '#f1c40f';
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                timeOutMistake();
+            }
+        }, 30);
+    }
+
+    function timeOutMistake() {
+        if (answerSelected) return;
+        answerSelected = true;
+
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true);
+        
+        if (mode === 'survival') {
+            lives--;
+            updateUI();
+            const container = document.getElementById('main-container');
+            container.classList.add('shake');
+            setTimeout(() => container.classList.remove('shake'), 400);
+        }
+
+        buttons.forEach(btn => {
+            if (btn.innerText === currentQuestion.reponse) {
+                btn.classList.add('correct');
+            }
+        });
+    }
+
+    function submitAnswer(chosenAnswer) {
+        if (answerSelected) return;
+        answerSelected = true;
+        clearInterval(timerInterval);
+
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true);
+
+        const isCorrect = (chosenAnswer === currentQuestion.reponse);
+
+        buttons.forEach(btn => {
+            if (btn.innerText === currentQuestion.reponse) {
+                btn.classList.add('correct');
+            } else if (btn.innerText === chosenAnswer && !isCorrect) {
+                btn.classList.add('wrong');
+            }
+        });
+
+        if (isCorrect) {
+            score++;
+            updateUI();
+        } else {
+            if (mode === 'survival') {
+                lives--;
+                updateUI();
+                const container = document.getElementById('main-container');
+                container.classList.add('shake');
+                setTimeout(() => container.classList.remove('shake'), 400);
+            }
+        }
+    }
+
+    function nextQuestion() {
+        if (mode === 'survival' && !answerSelected && timeLeft > 0) {
+            // Si on clique sur suivant sans répondre en mode survie, compte comme faux
+            timeOutMistake();
+            return;
+        }
+
+        if (mode === 'survival' && lives <= 0) {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('end-screen').style.display = 'flex';
+            document.getElementById('final-score-box').innerText = score;
+        } else {
+            generateQuestion();
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('lives-display').innerText = '❤️'.repeat(lives);
+    }
+
+    window.onload = startQuiz;
+</script>
+
+</body>
+</html>
